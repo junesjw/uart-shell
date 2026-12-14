@@ -1,94 +1,41 @@
-# STM32 UART Shell/REPL
+# STM32 UART shell
 
-This project implements a UART Shell/REPL (Read-Eval-Print Loop) on an STM32F103RB Nucleo board. The shell allows you to interact with various hardware peripherals via UART commands. It provides an interface for controlling GPIO pins, reading ADC values, starting/stopping timers, and retrieving system information.
+A small serial console for the NUCLEO-F103RB. Use a terminal to inspect a pin or sample an ADC channel while the firmware is running.
 
-## Features
+## Try it
 
-- **Help Command**: Displays a list of available commands.
-- **Clear Command**: Clears the terminal screen.
-- **GPIO Control**: 
-  - `set_pin <pin> <state>`: Set a GPIO pin to a high or low state.
-  - `get_pin <pin>`: Retrieve the current state of a GPIO pin.
-  - `toggle_pin <pin>`: Toggle the state of a GPIO pin.
-- **ADC Reading**: 
-  - `read_adc <channel>`: Read the value from an ADC channel.
-- **Timer Control**: 
-  - `start_timer <period>`: Start a timer with a specified period.
-  - `stop_timer`: Stop the running timer.
-- **System Info**: 
-  - `get_info`: Retrieve system information like firmware version.
+```sh
+git clone https://github.com/junesjw/uart-shell.git
+cd uart-shell
+```
 
-## Hardware Requirements
+Import the project into STM32CubeIDE, build it and flash the board. Open the serial port connected to USART2 at **115200 baud, 8N1, no flow control**. Set the terminal to send a carriage return (CR) when you press Enter.
 
-- **STM32F103RB Nucleo Board**
-- **USB Cable** to connect the Nucleo board to your computer
+Start with these read-only commands.
 
-## Software Requirements
+```text
+help
+get_info
+```
 
-- **STM32CubeIDE**: Integrated development environment for STM32 microcontrollers.
-- **STM32CubeMX**: Optional, for configuring peripherals.
-- **PuTTY/Tera Term**: Or any serial terminal to interface with the UART shell.
+The version response in this build is `STM32 UART Shell v1.0`.
 
-## Project Structure
+## Where to look
 
-- `Core/`: Contains the main application code and peripheral configuration.
-  - `Src/`: Source files for application logic.
-  - `Inc/`: Header files.
-- `Drivers/`: Peripheral driver code provided by STM32 HAL library.
-- `README.md`: This file.
-- `.gitignore`: Defines files and directories to be ignored by Git.
+[Core/Src/main.c](Core/Src/main.c) receives a line over UART and dispatches each command. [Core/Src/usart.c](Core/Src/usart.c) sets the serial parameters. Check [Core/Src/gpio.c](Core/Src/gpio.c) and your wiring before changing any output.
 
-## Getting Started
+| Command | Purpose |
+| --- | --- |
+| `help`, `clear`, `get_info` | List commands, clear the screen or print the shell version |
+| `get_pin <pin>` | Read a configured GPIO pin |
+| `set_pin <pin> <0 or 1>`, `toggle_pin <pin>` | Change a configured output |
+| `read_adc <channel>` | Read a sample from ADC1 |
+| `start_timer <period>`, `stop_timer` | Set the TIM2 reload period in timer ticks or stop the timer |
 
-### 1. Setup and Configuration
+## Scope
 
-- **Clone the Repository**:
-  ```bash
-  git clone https://github.com/your-username/stm32-uart-shell.git
-  cd stm32-uart-shell
-  ```
-
-- **Open the Project in STM32CubeIDE**:
-  - Launch STM32CubeIDE.
-  - Import the project by selecting "File" -> "Open Projects from File System" and navigating to the project directory.
-
-- **Build and Flash**:
-  - Click on the build icon in STM32CubeIDE to compile the project.
-  - Connect your STM32 Nucleo board to your PC and flash the program.
-
-### 2. Connecting to the Shell
-
-- **Open a Serial Terminal**:
-  - Use PuTTY, Tera Term, or any terminal application.
-  - Set the Baud rate to `115200`.
-  - Connect to the appropriate COM port.
-
-- **Interacting with the Shell**:
-  - Type `help` in the terminal to see the available commands.
-  - Use the commands to control GPIOs, read ADC values, and more.
-
-## Commands
-
-- `help` : Show this help message.
-- `clear` : Clear the terminal.
-- `set_pin <pin> <state>` : Set a GPIO pin state (0 or 1).
-- `get_pin <pin>` : Get GPIO pin state.
-- `toggle_pin <pin>` : Toggle GPIO pin.
-- `read_adc <channel>` : Read ADC value from a specific channel.
-- `get_info` : Get system information.
-- `start_timer <period>` : Start a timer with the given period (in ms).
-- `stop_timer` : Stop the running timer.
-
-## Future Enhancements
-
-- Implement more advanced commands for peripheral control.
-- Add support for additional communication interfaces like I2C and SPI.
-- Implement logging and data storage features.
-
-## Contributing
-
-Contributions are welcome! Feel free to submit a pull request or open an issue for discussion.
+This is a bench project. The pin parser currently reads a single digit after `PA`. It does not configure the pin mode or check your wiring. Timer duration depends on the peripheral clock and prescaler.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License.
